@@ -1,0 +1,19 @@
+@hostname = http://localhost:3000/users/api
+
+GET {{hostname}}
+
+###
+
+GET {{hostname}}/6a04662d4dcaa21fe5ca3949
+
+###
+
+POST {{hostname}}
+Content-Type: application/json
+
+{
+    "username": "Jan",
+    "age": 27,
+    "isPremium": false,
+    "password": "jan123"
+}
