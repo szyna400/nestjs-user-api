@@ -1,14 +1,27 @@
-import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, Injectable, NotFoundException, UnauthorizedException } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
 import { User } from "../schemas/UserSchema";
 import mongoose, { Model } from "mongoose"
-import { CreateUserDto } from "./user.dtos";
+import { CreateUserDto, LoginCredentials, ResetPassword, UpdateUserDto } from "./user.dtos";
 import bcrypt from "bcrypt"
+import jwt from "jsonwebtoken"
 
 
 @Injectable()
 export class UserService {
   constructor(@InjectModel(User.name) private UserModel: Model<User>) {}
+  
+  async login(credentials: LoginCredentials) {
+     if (Object.keys(credentials).length < 2) throw new BadRequestException("Please provide all the credentials")
+
+    const user = await this.UserModel.findOne({ username: credentials.username })
+    if (!user) throw new NotFoundException("Incorrect username")
+
+    const isValid = await bcrypt.compare(credentials.password, user.password)
+    if (!isValid) throw new UnauthorizedException("Incorrect password")
+
+    return `Success! You are now logged as ${user.username}`
+  }
 
   async getUsers() {
     return this.UserModel.find()
@@ -31,4 +44,37 @@ export class UserService {
 
     return this.UserModel.insertOne(newUser)
   }
+
+  async updateUser(id: string, fields: UpdateUserDto) {
+    const user = await this.UserModel.findById(id).lean()
+    if (!user) throw new NotFoundException("Unable to find a user with such ID.")
+
+    if (!Object.keys(fields)) throw new BadRequestException("Please specify at least one field.")
+    
+    const userVals = Object.values(user)
+    const fieldsVals = Object.values(fields)
+
+    for (let val of userVals) {
+      for (let field of fieldsVals) {
+        if (String(val) === String(field)) throw new BadRequestException("Some value is the same as the previous value.")
+          // hasla
+      }
+    }
+
+    return await this.UserModel.findByIdAndUpdate(id, fields, { returnDocument: "after" })
+  }
+
+    async resetPassword(fields: ResetPassword) {
+      // cookie auth
+      const { username, password } = fields
+      const user = await this.UserModel.findOne({ username: username })
+      if (!user) throw new NotFoundException("Unable to find a user with such username.")
+
+      const sameCheck = await bcrypt.compare(password, user.password)
+      if (sameCheck) throw new BadRequestException("New password can't be the same as the old password.")
+
+      const newPassword = await bcrypt.hash(password, 12)
+
+      return await this.UserModel.findOneAndUpdate({username: username}, { password: newPassword }, { returnDocument: "after" })
+    }
 }

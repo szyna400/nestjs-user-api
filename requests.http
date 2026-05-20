@@ -1,5 +1,15 @@
 @hostname = http://localhost:3000/users/api
 
+GET {{hostname}}/login
+Content-Type: application/json
+
+{
+    "username": "asdf",
+    "password": "powah45451"
+}
+
+###
+
 GET {{hostname}}
 
 ###
@@ -12,8 +22,27 @@ POST {{hostname}}
 Content-Type: application/json
 
 {
+    "username": "power123",
+    "age": 34,
+    "isPremium": true,
+    "password": "powah4545"
+}
+
+###
+
+PUT {{hostname}}/6a06faab94624eec34a28e20
+Content-Type: application/json
+
+{
+    "age": 55
+}
+
+###
+
+POST {{hostname}}/resetpassword
+Content-Type: application/json
+
+{
     "username": "Jan",
-    "age": 27,
-    "isPremium": false,
-    "password": "jan123"
+    "password": "jan1234"
 }

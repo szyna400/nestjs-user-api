@@ -4,3 +4,19 @@ export type CreateUserDto = {
     isPremium: boolean,
     password: string
 }
+
+export type UpdateUserDto = {
+    username?: string,
+    age?: number,
+    isPremium?: boolean,
+}
+
+export type LoginCredentials = {
+    username: string,
+    password: string
+}
+
+export type ResetPassword = {
+    username: string,
+    password: string
+}
