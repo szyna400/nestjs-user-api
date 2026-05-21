@@ -29,8 +29,8 @@ export class UserController {
   }
 
   @Put("/:id")
-  updateUser(@Body() user: UpdateUserDto, @Param("id") id: string) {
-    return this.UserService.updateUser(id, user)
+  updateUser(@Body() user: UpdateUserDto, @Param("id") id: string, @Req() req: Request) {
+    return this.UserService.updateUser(id, user, req)
   }
 
   @Post("/resetpassword")

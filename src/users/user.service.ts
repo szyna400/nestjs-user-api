@@ -4,9 +4,10 @@ import { User } from "../schemas/UserSchema";
 import mongoose, { Model } from "mongoose"
 import { CreateUserDto, LoginCredentials, ResetPassword, UpdateUserDto } from "./user.dtos";
 import bcrypt from "bcrypt"
-import jwt from "jsonwebtoken"
+import jwt, { JwtPayload } from "jsonwebtoken"
 import { Request, Response } from "express";
 import dotenv from "dotenv"
+import { accessSync } from "node:fs";
 dotenv.config()
 
 const ACCESS_TOKEN_SECRET = process.env.ACCESS_TOKEN_SECRET!
@@ -70,11 +71,14 @@ export class UserService {
     return this.UserModel.insertOne(newUser)
   }
 
-  async updateUser(id: string, fields: UpdateUserDto) {
+  async updateUser(id: string, fields: UpdateUserDto, req: Request) {
     const user = await this.UserModel.findById(id).lean()
     if (!user) throw new NotFoundException("Unable to find a user with such ID.")
 
     if (!Object.keys(fields)) throw new BadRequestException("Please specify at least one field.")
+
+    const expectedUser = jwt.verify(req.cookies["accessToken"], ACCESS_TOKEN_SECRET) as JwtPayload
+    if (expectedUser.username !== user.username) throw new UnauthorizedException()
     
     const userVals = Object.values(user)
     const fieldsVals = Object.values(fields)
