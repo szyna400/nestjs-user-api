@@ -6,7 +6,11 @@ import { CreateUserDto, LoginCredentials, ResetPassword, UpdateUserDto } from ".
 import bcrypt from "bcrypt"
 import jwt from "jsonwebtoken"
 import { Request, Response } from "express";
+import dotenv from "dotenv"
+dotenv.config()
 
+const ACCESS_TOKEN_SECRET = process.env.ACCESS_TOKEN_SECRET!
+const REFRESH_TOKEN_SECRET = process.env.REFRESH_TOKEN_SECRET!
 
 @Injectable()
 export class UserService {
@@ -21,12 +25,25 @@ export class UserService {
     const isValid = await bcrypt.compare(credentials.password, user.password)
     if (!isValid) throw new UnauthorizedException("Incorrect password")
 
-    res.cookie("test", "abc", {
+    const accessToken = jwt.sign({ username: user.username }, ACCESS_TOKEN_SECRET)
+    const refreshToken = jwt.sign({ usename: user.username }, REFRESH_TOKEN_SECRET)
+
+    res.clearCookie("accessToken")
+    res.clearCookie("refreshToken")
+    res.cookie("accessToken", accessToken, {
+      httpOnly: true,
+      secure: false,
+      sameSite: "strict",
+      maxAge: 1000 * 60 * 15
+    })
+
+    res.cookie("refreshToken", refreshToken, {
       httpOnly: true,
       secure: false,
       sameSite: "strict",
       maxAge: 1000 * 60 * 60 * 24
     })
+
     return `Success! You are now logged as ${user.username}`
   }
 
