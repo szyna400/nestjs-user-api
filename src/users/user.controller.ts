@@ -1,4 +1,5 @@
-import { Body, Controller, Get, Param, Post, Put } from "@nestjs/common";
+import { Body, Controller, Get, Param, Post, Put, Res, Req } from "@nestjs/common";
+import type { Response, Request } from "express"
 import { UserService } from "./user.service";
 import type { CreateUserDto, LoginCredentials, ResetPassword, UpdateUserDto } from "./user.dtos";
 
@@ -8,13 +9,13 @@ export class UserController {
   constructor(private UserService: UserService) {}
 
   @Get("/login")
-  login(@Body() credentials: LoginCredentials) {
-    return this.UserService.login(credentials)
+  login(@Body() credentials: LoginCredentials, @Res({ passthrough: true }) res: Response) {
+    return this.UserService.login(credentials, res)
   }
 
   @Get("/")
-  getAllUsers() {
-    return this.UserService.getUsers()
+  getAllUsers(@Req() req: Request) {
+    return this.UserService.getUsers(req)
   }
 
   @Get("/:id")

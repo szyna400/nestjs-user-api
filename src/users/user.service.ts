@@ -5,13 +5,14 @@ import mongoose, { Model } from "mongoose"
 import { CreateUserDto, LoginCredentials, ResetPassword, UpdateUserDto } from "./user.dtos";
 import bcrypt from "bcrypt"
 import jwt from "jsonwebtoken"
+import { Request, Response } from "express";
 
 
 @Injectable()
 export class UserService {
   constructor(@InjectModel(User.name) private UserModel: Model<User>) {}
   
-  async login(credentials: LoginCredentials) {
+  async login(credentials: LoginCredentials, res: Response) {
      if (Object.keys(credentials).length < 2) throw new BadRequestException("Please provide all the credentials")
 
     const user = await this.UserModel.findOne({ username: credentials.username })
@@ -20,10 +21,17 @@ export class UserService {
     const isValid = await bcrypt.compare(credentials.password, user.password)
     if (!isValid) throw new UnauthorizedException("Incorrect password")
 
+    res.cookie("test", "abc", {
+      httpOnly: true,
+      secure: false,
+      sameSite: "strict",
+      maxAge: 1000 * 60 * 60 * 24
+    })
     return `Success! You are now logged as ${user.username}`
   }
 
-  async getUsers() {
+  async getUsers(req: Request) {
+    console.log(req.cookies);
     return this.UserModel.find()
   }
 
