@@ -93,6 +93,16 @@ export class UserService {
     return await this.UserModel.findByIdAndUpdate(id, fields, { returnDocument: "after" })
   }
 
+    async deleteUser(id: string, req: Request) {
+      const user = await this.UserModel.findById(id)
+      if (!user) throw new NotFoundException("Unable to find a user with such ID.")
+
+      const expectedUser = jwt.verify(req.cookies["accessToken"], ACCESS_TOKEN_SECRET) as JwtPayload
+      if (expectedUser.username !== user.username) throw new UnauthorizedException()
+      
+      return this.UserModel.findByIdAndDelete(id)
+    }
+
     async resetPassword(fields: ResetPassword) {
       // cookie auth
       const { username, password } = fields
