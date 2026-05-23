@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Put } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Post, Put } from "@nestjs/common";
 import { UserService } from "./user.service";
 import type { CreateUserDto, LoginCredentials, ResetPassword, UpdateUserDto } from "./user.dtos";
 
@@ -30,6 +30,11 @@ export class UserController {
   @Put("/:id")
   updateUser(@Body() user: UpdateUserDto, @Param("id") id: string) {
     return this.UserService.updateUser(id, user)
+  }
+
+  @Delete("/:id")
+  deleteUser(@Param("id") id: string, req: Request) {
+    return this.UserService.deleteUser(id, req)
   }
 
   @Post("/resetpassword")
