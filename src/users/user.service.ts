@@ -7,7 +7,7 @@ import bcrypt from "bcrypt"
 import jwt, { JwtPayload } from "jsonwebtoken"
 import { Request, Response } from "express";
 import dotenv from "dotenv"
-import { accessSync } from "node:fs";
+
 dotenv.config()
 
 const ACCESS_TOKEN_SECRET = process.env.ACCESS_TOKEN_SECRET!
@@ -93,18 +93,22 @@ export class UserService {
     return await this.UserModel.findByIdAndUpdate(id, fields, { returnDocument: "after" })
   }
 
-    async deleteUser(id: string, req: Request) {
+    async deleteUser(id: string, req: Request, res: Response) {
+
       const user = await this.UserModel.findById(id)
       if (!user) throw new NotFoundException("Unable to find a user with such ID.")
 
       const expectedUser = jwt.verify(req.cookies["accessToken"], ACCESS_TOKEN_SECRET) as JwtPayload
-      if (expectedUser.username !== user.username) throw new UnauthorizedException()
-      
+      if (expectedUser.username !== user.username) throw new UnauthorizedException()  
+
+      res.clearCookie("accessToken")
+      res.clearCookie("refreshToken")
+
       return this.UserModel.findByIdAndDelete(id)
     }
 
     async resetPassword(fields: ResetPassword) {
-      // cookie auth
+
       const { username, password } = fields
       const user = await this.UserModel.findOne({ username: username })
       if (!user) throw new NotFoundException("Unable to find a user with such username.")

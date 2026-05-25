@@ -1,12 +1,7 @@
-<<<<<<< HEAD
-import { Body, Controller, Get, Param, Post, Put, Res, Req } from "@nestjs/common";
+import { Body, Controller, Get, Param, Post, Put, Res, Req, Delete } from "@nestjs/common";
 import type { Response, Request } from "express"
-=======
-import { Body, Controller, Delete, Get, Param, Post, Put } from "@nestjs/common";
->>>>>>> master
 import { UserService } from "./user.service";
 import type { CreateUserDto, LoginCredentials, ResetPassword, UpdateUserDto } from "./user.dtos";
-
 
 @Controller("/users/api")
 export class UserController {
@@ -38,8 +33,8 @@ export class UserController {
   }
 
   @Delete("/:id")
-  deleteUser(@Param("id") id: string, req: Request) {
-    return this.UserService.deleteUser(id, req)
+  deleteUser(@Param("id") id: string, @Req() req: Request, @Res() res: Response) {
+    return this.UserService.deleteUser(id, req, res)
   }
 
   @Post("/resetpassword")

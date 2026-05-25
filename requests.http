@@ -4,8 +4,8 @@ GET {{hostname}}/login
 Content-Type: application/json
 
 {
-    "username": "jan",
-    "password": "jan"
+    "username": "jantest",
+    "password": "jantest"
 }
 
 ###
@@ -22,20 +22,24 @@ POST {{hostname}}
 Content-Type: application/json
 
 {
-    "username": "jan",
+    "username": "jantest",
     "age": 34,
     "isPremium": true,
-    "password": "jan"
+    "password": "jantest"
 }
 
 ###
 
-PUT {{hostname}}/6a06faab94624eec34a28e20
+PUT {{hostname}}/6a0ddcdd3a71cb3856f43cc1
 Content-Type: application/json
 
 {
-    "age": 55
+    "age": 101
 }
+
+###
+
+DELETE {{hostname}}/6a116109895e1c9380e411d6
 
 ###
 
