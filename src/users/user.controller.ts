@@ -7,7 +7,7 @@ import type { CreateUserDto, LoginCredentials, ResetPassword, UpdateUserDto } fr
 export class UserController {
   constructor(private UserService: UserService) {}
 
-  @Get("/login")
+  @Post("/login")
   login(@Body() credentials: LoginCredentials, @Res({ passthrough: true }) res: Response) {
     return this.UserService.login(credentials, res)
   }

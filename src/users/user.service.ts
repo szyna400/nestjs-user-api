@@ -80,13 +80,18 @@ export class UserService {
     const expectedUser = jwt.verify(req.cookies["accessToken"], ACCESS_TOKEN_SECRET) as JwtPayload
     if (expectedUser.username !== user.username) throw new UnauthorizedException()
     
-    const userVals = Object.values(user)
-    const fieldsVals = Object.values(fields)
+    const userEntries = Object.values(user)
+    const fieldsEntries = Object.values(fields)
 
-    for (let val of userVals) {
-      for (let field of fieldsVals) {
-        if (String(val) === String(field)) throw new BadRequestException("Some value is the same as the previous value.")
-          // hasla
+    if (fields.password) {
+      const checkPasswords = await bcrypt.compare(fields.password, user.password)
+      if (checkPasswords) throw new BadRequestException("New password can't be the same as old password.")
+      fields.password = await bcrypt.hash(fields.password, 13)
+    }
+
+    for (let userVal of userEntries) {
+      for (let fieldVal of fieldsEntries) {
+        if (userVal == fieldVal) throw new BadRequestException(`Some value is the same as the previous value.`)
       }
     }
 

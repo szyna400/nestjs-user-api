@@ -9,6 +9,7 @@ export type UpdateUserDto = {
     username?: string,
     age?: number,
     isPremium?: boolean,
+    password?: string
 }
 
 export type LoginCredentials = {
