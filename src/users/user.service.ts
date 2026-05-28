@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException, UnauthorizedException } from "@nestjs/common";
+import { BadRequestException, ConflictException, Injectable, NotFoundException, UnauthorizedException } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
 import { User } from "../schemas/UserSchema";
 import mongoose, { Model } from "mongoose"
@@ -17,8 +17,9 @@ const REFRESH_TOKEN_SECRET = process.env.REFRESH_TOKEN_SECRET!
 export class UserService {
   constructor(@InjectModel(User.name) private UserModel: Model<User>) {}
   
-  async login(credentials: LoginCredentials, res: Response) {
-     if (Object.keys(credentials).length < 2) throw new BadRequestException("Please provide all the credentials")
+  async login(credentials: LoginCredentials, req: Request, res: Response) {
+    if (req.cookies["accessToken"]) throw new ConflictException("User already logged in")
+    if (Object.keys(credentials).length < 2) throw new BadRequestException("Please provide all the credentials")
 
     const user = await this.UserModel.findOne({ username: credentials.username })
     if (!user) throw new NotFoundException("Incorrect username")

@@ -8,8 +8,8 @@ export class UserController {
   constructor(private UserService: UserService) {}
 
   @Post("/login")
-  login(@Body() credentials: LoginCredentials, @Res({ passthrough: true }) res: Response) {
-    return this.UserService.login(credentials, res)
+  login(@Body() credentials: LoginCredentials, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    return this.UserService.login(credentials, req, res)
   }
 
   @Get("/")
