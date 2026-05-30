@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Param, Post, Put, Res, Req, Delete } from "@nestjs/common";
 import type { Response, Request } from "express"
 import { UserService } from "./user.service";
-import type { CreateUserDto, LoginCredentials, ResetPassword, UpdateUserDto } from "./user.dtos";
+import type { CreateUserDto, LoginCredentials, ResetPasswordDto, UpdateUserDto } from "./user.dtos";
 
 @Controller("/users/api")
 export class UserController {
@@ -38,7 +38,7 @@ export class UserController {
   }
 
   @Post("/resetpassword")
-  resetPassword(@Body() fields: ResetPassword) {
+  resetPassword(@Body() fields: ResetPasswordDto) {
     return this.UserService.resetPassword(fields)
   }
 }

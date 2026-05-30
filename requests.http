@@ -4,8 +4,8 @@ POST {{hostname}}/login
 Content-Type: application/json
 
 {
-    "username": "ok123",
-    "password": "pulus"
+    "username": "tester",
+    "password": "haslo123"
 }
 
 ###
@@ -22,19 +22,19 @@ POST {{hostname}}
 Content-Type: application/json
 
 {
-    "username": "ok123",
+    "username": "n",
     "age": 34,
     "isPremium": true,
-    "password": "ok123"
+    "password": "d"
 }
 
 ###
 
-PUT {{hostname}}/6a170ecd7f6e60eec5128219
+PUT {{hostname}}/6a1710a7411b93f780f1ada5
 Content-Type: application/json
 
 {
-    "password": "pulus"
+    "password": "haslo123"
 }
 
 ###

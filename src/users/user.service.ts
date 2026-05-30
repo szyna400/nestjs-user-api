@@ -2,7 +2,7 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException, 
 import { InjectModel } from "@nestjs/mongoose";
 import { User } from "../schemas/UserSchema";
 import mongoose, { Model } from "mongoose"
-import { CreateUserDto, LoginCredentials, ResetPassword, UpdateUserDto } from "./user.dtos";
+import { CreateUserDto, LoginCredentials, ResetPasswordDto, UpdateUserDto } from "./user.dtos";
 import bcrypt from "bcrypt"
 import jwt, { JwtPayload } from "jsonwebtoken"
 import { Request, Response } from "express";
@@ -113,7 +113,7 @@ export class UserService {
       return this.UserModel.findByIdAndDelete(id)
     }
 
-    async resetPassword(fields: ResetPassword) {
+    async resetPassword(fields: ResetPasswordDto) {
 
       const { username, password } = fields
       const user = await this.UserModel.findOne({ username: username })
