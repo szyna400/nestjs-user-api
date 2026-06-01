@@ -1,7 +1,8 @@
-import { Body, Controller, Get, Param, Post, Put, Res, Req, Delete } from "@nestjs/common";
+import { Body, Controller, Get, Param, Post, Put, Res, Req, Delete, UseGuards } from "@nestjs/common";
 import type { Response, Request } from "express"
 import { UserService } from "./user.service";
 import type { CreateUserDto, LoginCredentials, ResetPassword, UpdateUserDto } from "./user.dtos";
+import { AuthGuard } from "src/guards/authentication.guard";
 
 @Controller("/users/api")
 export class UserController {
@@ -13,6 +14,7 @@ export class UserController {
   }
 
   @Get("/")
+  @UseGuards(AuthGuard)
   getAllUsers(@Req() req: Request) {
     return this.UserService.getUsers(req)
   }
