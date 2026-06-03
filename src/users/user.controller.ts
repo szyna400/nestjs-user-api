@@ -3,6 +3,7 @@ import type { Response, Request } from "express"
 import { UserService } from "./user.service";
 import type { CreateUserDto, LoginCredentials, ResetPassword, UpdateUserDto } from "./user.dtos";
 import { AuthGuard } from "src/guards/authentication.guard";
+import { Roles } from "src/decorators/role.decorator";
 
 @Controller("/users/api")
 export class UserController {
@@ -14,6 +15,7 @@ export class UserController {
   }
 
   @Get("/")
+  @Roles("admin")
   @UseGuards(AuthGuard)
   getAllUsers(@Req() req: Request) {
     return this.UserService.getUsers(req)

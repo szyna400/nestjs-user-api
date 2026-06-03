@@ -18,7 +18,7 @@ export class UserService {
   constructor(@InjectModel(User.name) private UserModel: Model<User>) {}
   
   async login(credentials: LoginCredentials, req: Request, res: Response) {
-    if (req.cookies["accessToken"]) throw new ConflictException("User already logged in")
+    // if (req.cookies["accessToken"]) throw new ConflictException("User already logged in")
     if (Object.keys(credentials).length < 2) throw new BadRequestException("Please provide all the credentials")
 
     const user = await this.UserModel.findOne({ username: credentials.username })
