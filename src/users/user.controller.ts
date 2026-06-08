@@ -4,6 +4,8 @@ import { UserService } from "./user.service";
 import type { CreateUserDto, LoginCredentials, ResetPassword, UpdateUserDto } from "./user.dtos";
 import { AuthGuard } from "src/guards/authentication.guard";
 import { Roles } from "src/decorators/role.decorator";
+import { JwtGuard } from "src/guards/jwt.guard";
+import { NoJwt } from "src/decorators/noJwt.decorator";
 
 @Controller("/users/api")
 export class UserController {
@@ -22,26 +24,31 @@ export class UserController {
   }
 
   @Get("/:id")
+  @UseGuards(JwtGuard)
   getUserById(@Param("id") id: string) {
     return this.UserService.getUserById(id)
   }
 
   @Post("/")
+  @UseGuards(JwtGuard)
   createUser(@Body() user: CreateUserDto) {
     return this.UserService.createUser(user)
   }
 
   @Put("/:id")
+  @UseGuards(JwtGuard)
   updateUser(@Body() user: UpdateUserDto, @Param("id") id: string, @Req() req: Request) {
     return this.UserService.updateUser(id, user, req)
   }
 
   @Delete("/:id")
+  @UseGuards(JwtGuard)
   deleteUser(@Param("id") id: string, @Req() req: Request, @Res() res: Response) {
     return this.UserService.deleteUser(id, req, res)
   }
 
   @Post("/resetpassword")
+  @UseGuards(JwtGuard)
   resetPassword(@Body() fields: ResetPassword) {
     return this.UserService.resetPassword(fields)
   }
