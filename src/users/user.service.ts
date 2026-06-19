@@ -18,7 +18,7 @@ export class UserService {
   constructor(@InjectModel(User.name) private UserModel: Model<User>) {}
   
   async login(credentials: LoginCredentials, req: Request, res: Response) {
-    if (req.cookies["accessToken"]) throw new ConflictException("User already logged in")
+    // if (req.cookies["accessToken"]) throw new ConflictException("User already logged in")
     if (Object.keys(credentials).length < 2) throw new BadRequestException("Please provide all the credentials")
 
     const user = await this.UserModel.findOne({ username: credentials.username })
@@ -27,8 +27,8 @@ export class UserService {
     const isValid = await bcrypt.compare(credentials.password, user.password)
     if (!isValid) throw new UnauthorizedException("Incorrect password")
 
-    const accessToken = jwt.sign({ username: user.username }, ACCESS_TOKEN_SECRET)
-    const refreshToken = jwt.sign({ usename: user.username }, REFRESH_TOKEN_SECRET)
+    const accessToken = jwt.sign({ username: user.username, role: user.role }, ACCESS_TOKEN_SECRET)
+    const refreshToken = jwt.sign({ usename: user.username, role: user.role }, REFRESH_TOKEN_SECRET)
 
     res.clearCookie("accessToken")
     res.clearCookie("refreshToken")
@@ -66,7 +66,7 @@ export class UserService {
 
       const newUser = {
       ...user,
-      password: await bcrypt.hash(user.password, 13)
+      password: await bcrypt.hash(user.password, 13),
     }
 
     return this.UserModel.insertOne(newUser)
@@ -105,7 +105,7 @@ export class UserService {
       if (!user) throw new NotFoundException("Unable to find a user with such ID.")
 
       const expectedUser = jwt.verify(req.cookies["accessToken"], ACCESS_TOKEN_SECRET) as JwtPayload
-      if (expectedUser.username !== user.username) throw new UnauthorizedException()  
+      if (expectedUser.username !== user.username && expectedUser.role !== "admin") throw new UnauthorizedException()  
 
       res.clearCookie("accessToken")
       res.clearCookie("refreshToken")
