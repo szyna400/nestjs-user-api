@@ -6,17 +6,6 @@ import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { APP_GUARD } from "@nestjs/core";
 
 @Module({
-<<<<<<< HEAD
-  imports: [MongooseModule.forRoot("mongodb://localhost/nest3"), UserModule],
-  providers: [
-    {
-      provide: "APP_PIPE",
-      useValue: new ValidationPipe({
-        transform: true
-      })
-    }
-  ]
-=======
   imports: [
     MongooseModule.forRoot("mongodb://localhost/nest3"), 
     UserModule,
@@ -30,7 +19,6 @@ import { APP_GUARD } from "@nestjs/core";
     })
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }]
->>>>>>> feat/rate-limiting
 })
 
 export class AppModule {}
